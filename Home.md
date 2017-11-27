@@ -36,7 +36,7 @@ LLL is an intermediate Lisp-like language originally designed for the Solidity c
 Some operators represent EVM opcodes with the same name.
 Only a fragment of LLL is used for the intermediate representation of Viper.
 
-### Viper to LLL translation
+#### Viper to LLL translation
 
 The Viper to LLL translation mainly consists of:
 lowering function calls using the ABI encoding;
@@ -47,7 +47,7 @@ type checking;
 and inserting runtime checks for arithmetic overflow.
 The control-flow statements are simply translated to that of LLL.
 
-### LLL to EVM translation
+#### LLL to EVM translation
 
 The LLL to EVM translation is rather straightforward.
 An LLL expression with the EVM opcode is translated to a sequence of EVM opcodes that amounts to evaluating the arguments and pushing the results into the stack in the reverse order followed by the corresponding EVM opcode.
