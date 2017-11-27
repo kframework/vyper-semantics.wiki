@@ -80,23 +80,25 @@ Those bugs (listed below) were reported, confirmed, and fixed.
 We omit details of the security critical bug mentioned above; at the time of writing, the Viper team is still working on resolving the issue, which has the potential to cause major loss of deployed funds on a wide variety of contracts.
 We plan to release information on the bug found after a suitable patch has been applied to the Viper compiler.
 
-One example bug was found in typecasting, where the compiler failed to introduce a runtime check.
+[One example bug](https://github.com/ethereum/viper/issues/469) was found in typecasting, where the compiler failed to introduce a runtime check.
 For example, `as_num256` is a typecast to `num256`, a 256-bits unsigned integer, and is not supposed to allow negative input since it will be coerced to a quite different positive number.
 The compiler statically rejects invalid casts when they are detected at compile time, but failed to add the run-time check when they are not.
 For example, `as_num256(-1)` is statically rejected, but `as_num256(x - y)` was compiled to `x - y` even if `x < y`.
 
-Another example bug was found in compiling the hash expression, `sha3(e)`.
+[Another example bug](https://github.com/ethereum/viper/issues/448) was found in compiling the hash expression, `sha3(e)`.
 For example, `sha3(0)` is supposed to be translated into EVM code, `PUSH1, 0, PUSH1, 192, MSTORE, PUSH1, 32, PUSH1, 192, SHA3`, which means that the code first stores the value to be hashed, '0', in the local memory at the pre-designated location (here 192), and then computes SHA3 hash of the memory range (with starting location 192 and width 32, i.e., `MEM[192..223]`).
 But the actually generated code was: `PUSH1, 0, PUSH1, 192, MSTORE, PUSH1, 192, PUSH1, 32, SHA3` (i.e., `PUSH1 192` and `PUSH1 32` were flipped), which means that it computes SHA3 hash of the wrong memory range (with starting location 32 and width 192, i.e., `MEM[32..223]`).
 This seemingly obvious bug had not been found as the following reason. Fortunately (or unfortunately) the unintended memory range `MEM[32...191]` that is prepended to the value to be hashed (i.e., `MEM[192...223]`) is fixed over all Viper programs.
 Indeed, they are pre-occupied to store five values of size limits used to clamp values: `ADDRSIZE`, `MAXNUM`, `MINNUM`, `MAXDECIMAL`, `MINDECIMAL`.
 
  * https://github.com/ethereum/viper/issues/410
+ * https://github.com/ethereum/viper/issues/411
  * https://github.com/ethereum/viper/issues/448
  * https://github.com/ethereum/viper/issues/449
  * https://github.com/ethereum/viper/issues/450
  * https://github.com/ethereum/viper/issues/451
  * https://github.com/ethereum/viper/issues/453
+ * https://github.com/ethereum/viper/issues/469
  * https://github.com/ethereum/viper/issues/493
  * https://github.com/ethereum/viper/issues/504
  * https://github.com/ethereum/viper/issues/508
