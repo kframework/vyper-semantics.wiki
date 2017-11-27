@@ -97,3 +97,10 @@ Indeed, they are pre-occupied to store five values of size limits used to clamp 
  * https://github.com/ethereum/viper/issues/450
  * https://github.com/ethereum/viper/issues/451
  * https://github.com/ethereum/viper/issues/453
+ * https://github.com/ethereum/viper/issues/493
+ * https://github.com/ethereum/viper/issues/504
+ * https://github.com/ethereum/viper/issues/508
+ * https://github.com/ethereum/viper/issues/509
+ * https://github.com/ethereum/viper/issues/515
+ * https://github.com/ethereum/viper/issues/516
+ * https://github.com/ethereum/viper/issues/519
