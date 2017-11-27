@@ -77,7 +77,7 @@ Currently, the internal calls propagate exceptions all the way up to the root ca
 
 
 
-## Bugs found
+## Discovering Bugs in the Viper Compiler
 
 While formalizing the lauguage semantics, we found several bugs of Viper compiler, including a critical security vulnerability that is being fixed by Viper team. Those bugs were reported, confirmed, and fixed.
 
