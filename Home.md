@@ -91,6 +91,8 @@ But the actually generated code was: `PUSH1, 0, PUSH1, 192, MSTORE, PUSH1, 192, 
 This seemingly obvious bug had not been found as the following reason. Fortunately (or unfortunately) the unintended memory range `MEM[32...191]` that is prepended to the value to be hashed (i.e., `MEM[192...223]`) is fixed over all Viper programs.
 Indeed, they are pre-occupied to store five values of size limits used to clamp values: `ADDRSIZE`, `MAXNUM`, `MINNUM`, `MAXDECIMAL`, `MINDECIMAL`.
 
+#### List of Bugs Found
+
  * https://github.com/ethereum/viper/issues/410
  * https://github.com/ethereum/viper/issues/411
  * https://github.com/ethereum/viper/issues/448
