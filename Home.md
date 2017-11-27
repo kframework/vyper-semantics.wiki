@@ -1,12 +1,15 @@
 # Semantics of Viper in K
 
+In this repository, we specify a formal semantics of [Viper](https://github.com/ethereum/viper), a high level language, on the top of [KEVM](https://github.com/kframework/evm-semantics). This is a stepping stone to the goal of "developing a formally verified compiler for a tiny language [such as Viper]" as mentioned in https://blog.ethereum.org/2016/09/01/formal-methods-roadmap/
+
 ## Viper Language
 
 Viper is a new experimental language for the smart contracts running on EVM.
 It is designed by Ethereum foundation,
-supposedly being simpler and more secure language than Solidity
+supposedly being simpler and more secure language than [Solidity](https://github.com/ethereum/solidity)
 by factoring out the essential components in writing smart contracts,
 based on their experience of deploying and operating hundreds of thousands of smart contracts over the last two years.
+The design goal emphasizes security over efficiency, constant-bounded time function execution, and simplicity.
 
 Specifically, Viper is a kind of object-oriented language
 in the sense that a smart contract is represented as a class
@@ -16,7 +19,7 @@ one of the main design decision made based on their extensive experience of writ
 They found that security is more important than programming convenience,
 thus the minimality has obvious advantages.
 
-Viper is supposedly a strongly statically typed language that supports type inference.
+Viper claims to be strongly and statically typed, with support for type inference.
 Types consist of primitive types
 (`num` of 128-bits signed integers with overflow exception, `num256` of 256-bits unsigned integers with overflow exception, `decimal` with 128-bits of integer numbers and 10-bits of fractional numbers, `bool`, `address` of 20-bytes, and `bytes32`),
 and compound types
@@ -24,48 +27,32 @@ and compound types
 
 A local variable has the function scope (i.e., no variable hiding in local blocks)
 but no declaration is needed,
-although it is questionable from the security perspective of the language design.
+a decision that complicates code readability.
 It does not allow recursive functions nor unbounded-loops,
 but only bounded-loops with break.
 It adopts Python syntax, e.g., being white space sensitive.
 
 ## Viper Semantics Specification
 
-Specifying Viper language semantics is challenging.
-As an experimental language,
-Viper does not have a specification document other than the source code of its compiler to EVM,
-which also keeps evolving.
+Specifying Viper is challenging due to its experimental status. Viper does not have an official specification document. It derives its specification mainly from its compiler to EVM, which is usually in flux.
 Therefore, we took a snapshot ([a886850c1d](https://github.com/ethereum/viper/tree/a886850c1dbdeb3d63639b0dc5b970bd578b0523)) of the latest version of the compiler at the time of writing,
-and revealed the semantics via reverse-engineering the source code
-as well as communication with the language designers.
+and inferred the semantics via reverse-engineering the implementation and communicating with the language designers.
 
-Thanks to KEVM,
-we were able to specify the Viper language semantics by simply formalizing the compiler translation from Viper to EVM.
-Combined with KEVM,
-the Viper-to-EVM translation semantics suffices to present the whole semantics of Viper.
+Using [KEVM](https://github.com/kframework/evm-semantics), we were able to capture the Viper language semantics by formalizing the compiler translation from Viper to EVM.
 This "semantics by translation" approach also helps to emphasize the essence of Viper semantics
 by factoring it out from EVM semantics.
 
-We formalized the translation from Viper to EVM.
-Our formalization adopted the two-staged translation approach taken by the Viper compiler,
-that is, Viper to LLL translation followed by LLL to EVM translation,
-where LLL is served an intermediate representation.
+Our formalization of the translation from Viper to EVM mirrors the two stage approach of the Viper's own compiler, with the first stage translating Viper to LLL and the second translating LLL to EVM.
 
-Having been originally designed for Solidity compiler,
-LLL is a Lisp-like language but much simpler and lower-level than Lisp and closer to EVM.
-An LLL expression is an S-expression that is a list of an operator symbol followed by zero or more arguments of another S-expressions.
-Part of the LLL operators correspond to the EVM opcodes with the same name.
+LLL is an intermediate Lisp-like language originally designed for the Solidity compiler, but is much simpler and lower-level than Lisp and closer to EVM. An LLL expression (like an S-expression) is a list of an operator symbol followed by zero or more arguments. Some operators represent EVM opcodes with the same name.
 Only a fragment of LLL is used for the intermediate representation of Viper.
-
 
 ### Viper to LLL translation
 
-
-
-The Viper to LLL translation mainly performs the following tasks:
+The Viper to LLL translation mainly consists of:
 lowering function calls using the ABI encoding;
 encoding logical data structures such as structs into byte-array representation (with 32-byte alignment);
-allocating memory and storage for each local and state variables, resp.;
+allocating memory and storage for local and state variables, resp.;
 inlining builtin-functions;
 type checking; and inserting runtime checks for arithemtic overflow.
 The control-flow statements are simply translated to that of LLL.
@@ -96,9 +83,11 @@ While formalizing the lauguage semantics, we found several bugs of Viper compile
 
 We cannot disclose the security vulnerability until it is fixed. Below we discuss a couple of the other bugs found.
 
-A bug was found in handling typecasting where they failed to insert a runtime check while it should. For example, `as_num256` is typecasting to `num256`, 256-bits unsigned integers, but it is not supposed to typecast a negative value since it will be coerced to a quite different (large) positive number. Viper compiler rejects the invalid typecasting expressions when they can be detected at compiler time, but failed to add the run-time check when they are not. For example, `as_num256(-1)` is rejected at compile-time, but `as_num256(x - y)` was simply compiled to `x - y` even in the case of `x < y`.
+One example bug was found in typecasting, where the compiler failed to introduce a runtime check. For example, `as_num256` is a typecast to `num256`, a 256-bits unsigned integer, and is not supposed to allow negative input since it will be coerced to a quite different positive number.
+The compiler statically rejects invalid casts when they are detected at compile time,
+but failed to add the run-time check when they are not. For example, `as_num256(-1)` is statically rejected, but `as_num256(x - y)` was compiled to `x - y` even if `x < y`.
 
-Another bug was found in compiling the hash expression, `sha3(e)`. For example, `sha3(0)` is supposed to be translated into EVM code, `PUSH1, 0, PUSH1, 192, MSTORE, PUSH1, 32, PUSH1, 192, SHA3`, which means that the code first stores the value to be hashed, '0', in the local memory at the pre-designated location (here 192), and then computes SHA3 hash of the memory range (with starting location 192 and width 32, i.e., `MEM[192..223]`). But the actually genereated code was: `PUSH1, 0, PUSH1, 192, MSTORE, PUSH1, 192, PUSH1, 32, SHA3` (i.e., `PUSH1 192` and `PUSH1 32` were flipped), which means that it computes SHA3 hash of the wrong memory range (with starting location 32 and witdh 192, i.e., `MEM[32..223]`). This seemingly obvious bug had not been found as the following reason. Fortunately (or unfortunately) the unintended memory range `MEM[32...191]` that is prepended to the value to be hashed (i.e., `MEM[192...223]`) is fixed over all Viper programs. Indeed, they are pre-occupied to store five values of size limits used to clamp values: `ADDRSIZE`, `MAXNUM`, `MINNUM`, `MAXDECIMAL`, `MINDECIMAL`.
+Another example bug was found in compiling the hash expression, `sha3(e)`. For example, `sha3(0)` is supposed to be translated into EVM code, `PUSH1, 0, PUSH1, 192, MSTORE, PUSH1, 32, PUSH1, 192, SHA3`, which means that the code first stores the value to be hashed, '0', in the local memory at the pre-designated location (here 192), and then computes SHA3 hash of the memory range (with starting location 192 and width 32, i.e., `MEM[192..223]`). But the actually genereated code was: `PUSH1, 0, PUSH1, 192, MSTORE, PUSH1, 192, PUSH1, 32, SHA3` (i.e., `PUSH1 192` and `PUSH1 32` were flipped), which means that it computes SHA3 hash of the wrong memory range (with starting location 32 and witdh 192, i.e., `MEM[32..223]`). This seemingly obvious bug had not been found as the following reason. Fortunately (or unfortunately) the unintended memory range `MEM[32...191]` that is prepended to the value to be hashed (i.e., `MEM[192...223]`) is fixed over all Viper programs. Indeed, they are pre-occupied to store five values of size limits used to clamp values: `ADDRSIZE`, `MAXNUM`, `MINNUM`, `MAXDECIMAL`, `MINDECIMAL`.
 
  * https://github.com/ethereum/viper/issues/410
  * https://github.com/ethereum/viper/issues/448
