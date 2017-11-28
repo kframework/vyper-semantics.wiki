@@ -1,24 +1,24 @@
 # Semantics of Viper in K
 
-In this repository, we specify a formal semantics of [Viper](https://github.com/ethereum/viper), a high-level language, on the top of [KEVM](https://github.com/kframework/evm-semantics).
+In this repository, we specify a formal semantics of [Viper](https://github.com/ethereum/viper), a high-level language for smart contracts, on the top of [KEVM](https://github.com/kframework/evm-semantics).
 This is a stepping stone to the goal of "developing a formally verified compiler for a tiny language [such as Viper]" as mentioned in https://blog.ethereum.org/2016/09/01/formal-methods-roadmap/
 
 ## Viper Language
 
-Viper is a new experimental language for the smart contracts running on EVM.
-It is designed by Ethereum foundation, supposedly being simpler and more secure language than [Solidity](https://github.com/ethereum/solidity) by factoring out the essential components in writing smart contracts, based on their experience of deploying and operating hundreds of thousands of smart contracts over the last two years.
+Viper is a new experimental language for smart contracts running on EVM.
+It is designed with the goal of being a simpler and more secure alternative to [Solidity](https://github.com/ethereum/solidity).
 The design goal emphasizes security over efficiency, constant-bounded time function execution, and simplicity.
 
-Specifically, Viper is a kind of object-oriented language in the sense that a smart contract is represented as a class whose data fields hold the contract states and methods provide the contract functionalities.
-Notably, however, it has no explicit inheritance --- one of the main design decision made based on their extensive experience of writing smart contracts.
-They found that security is more important than programming convenience, thus the minimality has obvious advantages.
+Viper is a "semi object-oriented" language: a class represents a contract's blueprint, and the class's fields represent the contract's data and functionality.
+An object represents a unique contract class instance on the blockchain.
+However, it does not support explicit inheritance.
 
 Viper claims to be strongly and statically typed, with support for type inference.
-Types consist of primitive types (`num` of 128-bits signed integers with overflow exception, `num256` of 256-bits unsigned integers with overflow exception, `decimal` with 128-bits of integer numbers and 10-bits of fractional numbers, `bool`, `address` of 20-bytes, and `bytes32`), and compound types (fixed-size arrays, structs, and maps with primitive typed keys).
+Types consist of primitive types (`num` of 128-bit signed integers with overflow exception, `num256` of 256-bit unsigned integers with overflow exception, `decimal` with 128-bit integer and 10-bit fractional numbers, `bool`, `address` of 160-bit unsigned integers, and `bytes32`), and compound types (fixed-size arrays, structs, and maps with primitive typed keys).
 
 A local variable has the function scope (i.e., no variable hiding in local blocks) but no declaration is needed, a decision that complicates code readability.
-It does not allow recursive functions nor unbounded-loops, but only bounded-loops and `break` statement.
-It adopts Python syntax, e.g., being white-space sensitive.
+It does not allow recursive functions nor unbounded-loops, but only bounded-loops.
+The language syntax is influenced by that of Python.
 
 ## Viper Semantics Specification
 
@@ -28,7 +28,7 @@ It derives its specification mainly from its compiler to EVM, which is usually i
 Therefore, we took a snapshot ([a886850c1d](https://github.com/ethereum/viper/tree/a886850c1dbdeb3d63639b0dc5b970bd578b0523)) of the latest version of the compiler at the time of writing, and inferred the semantics via reverse-engineering the implementation and communicating with the language designers.
 
 Using [KEVM](https://github.com/kframework/evm-semantics), we were able to capture the Viper language semantics by formalizing the compiler translation from Viper to EVM.
-This "semantics by translation" approach also helps to emphasize the essence of Viper semantics by factoring it out from EVM semantics.
+This "semantics by translation" approach helps to emphasize the essence of Viper semantics by factoring it out from EVM semantics.
 
 Our formalization of the translation from Viper to EVM mirrors the two-stage approach of the Viper's own compiler, with the first stage translating Viper to LLL and the second translating LLL to EVM.
 
@@ -50,7 +50,7 @@ The control-flow statements are simply translated to that of LLL.
 #### LLL to EVM translation
 
 The LLL to EVM translation is rather straightforward.
-An LLL expression with the EVM opcode is translated to a sequence of EVM opcodes that amounts to evaluating the arguments and pushing the results into the stack in the reverse order followed by the corresponding EVM opcode.
+An LLL expression with an EVM opcode is translated to a sequence of EVM opcodes that amounts to evaluating the arguments and pushing the results into the stack in the reverse order followed by the EVM opcode.
 A control-flow operator such as `if` and `repeat` is translated in the usual way using the jump opcodes.
 
 
