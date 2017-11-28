@@ -14,7 +14,7 @@ An object represents a unique contract class instance on the blockchain.
 However, it does not support explicit inheritance.
 
 Viper claims to be strongly and statically typed, with support for type inference.
-Types consist of primitive types (`num` of 128-bit signed integers, `num256` of 256-bit unsigned integers, `decimal` with 128-bit integer and 10-bit fractional numbers, `bool`, `address` of 160-bit unsigned integers, and `bytes32`), and compound types (fixed-size arrays, structs, and maps with primitive typed keys).
+Types consist of primitive types (`num` of 128-bit signed integers, `num256` of 256-bit unsigned integers, `decimal` with 128-bit integer and 10-bit fractional numbers, `bool`, `address` with a size of 20 bytes, and `bytes` of byte-arrays), and compound types (fixed-size arrays, structs, and maps with primitive typed keys).
 Unlike EVM, an arithmetic overflow throws an exception.
 
 A local variable has the function scope (i.e., no variable hiding in local blocks) but no declaration is needed, a decision that complicates code readability.
