@@ -112,7 +112,7 @@ def foo():
 ```
 because `a` is not declared. The assignment should *only* look up the variable instead of declaring the variable if it is not declared before.
  
-* Variables should only be declared *once* inside a block.
+* Variables must only be declared *once* inside a block.
 For example, the following program should be rejected:
 ```
 def foo():
@@ -126,8 +126,8 @@ def foo():
     a = 2
 ```
 
-* Variables declared in one block should be freed when the block ends.
-For example, the following two examples should be valid:
+* Variables declared in one block must be freed when the block ends.
+For example, the following program is valid:
 ```
 def foo(choice: bool):
     if (choice):
