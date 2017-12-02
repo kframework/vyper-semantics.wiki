@@ -110,7 +110,7 @@ The following program should be rejected as well.
 def foo():
     a = 1
 ```
-because `a` is not declared. The assignment *only* looks up the variable instead of declaring the varible if it is not declared before.
+because `a` is not declared. The assignment should *only* look up the variable instead of declaring the variable if it is not declared before.
  
 * Variables should only be declared *once* inside a block.
 For example, the following program should be rejected:
