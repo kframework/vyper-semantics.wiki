@@ -83,17 +83,17 @@ Function parameters are special: they are not initialized when declared but when
 
 ### Block scope
 
-`function declaration`, `if` and `for` can create `block scope`.
+A block scope is created by a function declaration, a conditional `if` statement, or by a `for` loop statement.
 
 * function declaration
-`def foo(a:num): stmts` introduces a block scope. The block scope is started with all the formal parameters(i.e, `a`) declared and followed by `stmts`. The block scope ends when the function declaration finishes.
+`def foo(a:num): stmts` introduces a block scope.  The block scope is started with all the formal parameters (i.e, `a` in our case) declared and followed by `stmts`. The block scope ends when the function declaration finishes.
 
 * if statement:
 There are two cases.
-`if(exp) then stmts` introduces 1 block scope and all the statements in the `then` branch is executed inside this block scope.
-`if(exp) then stmts1 else stmts2` introduce 2 block scopes. stmts1 is executed in one block scope and stmts2 is executed in the other. The two block scopes are in parallel.
+`if(exp) then stmts` introduces 1 block scope and all the statements in the `then` branch are executed inside this block scope.
+`if(exp) then stmts1 else stmts2` introduce 2 block scopes. `stmts1` is executed in one block scope and `stmts2` is executed in the other. We say that the two block scopes are parallel.
 
-* for loop: `for i in exp: stmt` introduces 2 nested block with the outer block declaring the index variable `i` and the inner block holding the loop body `stmt`. Introducing 2 nested blocks is necessary because `i` should be visible inside the loop body and `i` should be alive throughout the loop. However, any variable declared inside the loop body is only alive in the current round.
+* for loop: `for i in exp: stmt` introduces 2 nested blocks, with the outer block declaring the index variable `i` and the inner block holding the loop body `stmt`. Introducing 2 nested blocks is necessary because `i` should be visible inside the loop body and `i` should be alive throughout the loop. However, any variable declared inside the loop body is only alive in the current loop iteraton.
 
 ### Rules
 
