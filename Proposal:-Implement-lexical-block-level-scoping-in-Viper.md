@@ -12,29 +12,28 @@
 Viper should correctly implement the block-level scoping semantics in order to avoid misleading and error-prone code.
 
 ## Abstract
-The semantics of variable scoping is very important for a programming language because the scoping determines how a (variable) name binds to the actual object. The Viper compiler mixes several things and makes it very hard to reason about programs. We propose to use lexical block-level scoping in Viper.
+The semantics of variable scoping is very important for a programming language because the scoping determines how a (variable) name binds to the actual object. The current Viper compiler mixes different scoping approaches and makes it very hard to reason about programs. We propose to uniformly use lexical block-level scoping in Viper.
 
 ## Motivation
-The principle behind Viper is security, simplicity and audibility. However, the current scoping in Viper is not clear and sometimes makes the code misleading and error-prone.
+The principles behind Viper are security, simplicity and audibility.  However, the current scoping in Viper is not clear and sometimes makes the code misleading and error-prone.
 
 In Viper, a local variable is accessible throughout the whole function after it is declared.
-For example, in the following program, `b` is equal to `1` if `choice` is `true` and `0` otherwise. Even though `a` is declared and assigned inside `if`, it is still accessible after `if` statement finishes.
+For example, in the following program, `b` is equal to `1` if `choice` is `true` and `0` otherwise. Even though `a` is declared and assigned inside `if`, it is still accessible after the `if` statement finishes:
 ```
 def foo(choice: bool):
     if (choice):
         a = 1
     b = a
 ```
-However, index variables are treated differently than other local variables.
-The scope of index variables is the `for` loop and the index variables are not accessible outside the loop. For example, Viper rejects the following program.
+However, index variables are treated differently from other local variables.
+The scope of index variables is the `for` loop and the index variables are not accessible outside the loop. For example, Viper rejects the following program:
 ```
 def foo():
     for i in range(10):
         pass
     i += 1
 ```
-What's more, annotated assignment `a:num` is only executed once in the loop and `b` equals to `10` in the end.
-
+What's more, an annotated assignment `a:num`, which normally also initializes `a` to `0`, is only executed once in the loop and thud `b` equals `10` in the end:
 ```
 def foo():
     for i in range(10):
@@ -42,9 +41,7 @@ def foo():
         a += 1
     b = a
 ```
-With the current scoping rules, a program which declares a variable inside the `if...then...else` branch or the `for` loop is **almost** equivalent to declaring the variable before the `if` statement or the `for` loop.
-For instance,
-
+With the current scoping rules, a program which declares a variable inside the `if...then...else` branch or the `for` loop is **almost** equivalent to declaring the variable before the `if` statement or the `for` loop.  For instance,
 ```
 def foo(choice: bool) -> num:
      if choice:
@@ -54,9 +51,7 @@ def foo(choice: bool) -> num:
          b = 2
          return a + b
 ```
-
 is equivalent to
-
 ```
 def foo(choice: bool) -> num:
      a: num
@@ -70,11 +65,12 @@ def foo(choice: bool) -> num:
 ```
 The difference is that for the second program, one can negate the `choice` variable and swap the `then` and `else` branch, but you could not do the same thing for the first program (because `a` is not defined before expression `a + b`!).
 
-In addition to the above examples, we believe it is easier to formally analyze/verify programs with block-scoped variables because you do not need to modify the program in order to analyze it compositionally (i.e., moving the variable declarations to the beginning of the method, in this case). Compositional verification is very important in practice, because it gives you the divide-and-conquer needed to do proofs in parallel.
+Situations like the above make it unnecessarily difficult to reason about programs and program equivalence.
+In general, it is much more convenient to formally analyze/verify programs with block-scoped variables, because that allows for compositional reasoning without modifying the original program (e.g., without moving the variable declarations to the beginning of the method).  Compositional verification is very important in practice, because it allows us to decompose large proof obligations into smaller proof tasks and even do those in parallel.
 
 ## Specification
 
-> As a side note, throughout the specification, `before`/`after` means lexically appears `before`/`after`. 
+> Throughout the specification, `before`/`after` means lexically appears `before`/`after`. 
 
 Since global variables have their own namespace `self.<variable name>`, we only specify the lexical block-level scoping rules for local variables inside a function declaration.
 
