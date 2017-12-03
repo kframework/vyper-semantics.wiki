@@ -98,18 +98,20 @@ There are two cases.
 ### Rules
 
 * Variables must be lexically declared (and initialized) before being used.
-For example, the following program should be rejected.
+For example, the following program should be rejected
 ```
 def foo():
     a += 1
 ```
-The following program should be rejected as well.
+and so should be the following
 ```
 def foo():
     a = 1
 ```
-because `a` is not declared. The assignment should *only* look up the variable instead of declaring the variable if it is not declared before.
- 
+because `a` is not declared.
+The assignment's semantics is to *only* update an already declared variable, and *not* to 
+declare the variable as well in case it was not declared before.
+
 * Variables must only be declared *once* inside a block.
 For example, the following program should be rejected:
 ```
@@ -135,10 +137,10 @@ def foo(choice: bool):
         a:num = 1
         a += 2
 ```
-`a` should be 1 or 3 depending on the value of `choice`.
+`a` should be 1 or 3 at the end of corresponding block depending on the value of `choice`, but none of the two declared `a` variables is visible outside of the conditional statement.
 
-* Blocks can be nested (i.e., you can declare `if` inside `for` loop). Variables declared in the outer-block are visible to inner-block, but not the other way around.
-
+* Blocks can be nested (e.g., you can declare an `if` inside a `for` loop).
+Variables declared in the outer-blocks are visible to the inner-blocks, but not the other way around.
 For example,
 ```
 def foo(choice: bool):
