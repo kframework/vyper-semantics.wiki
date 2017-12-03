@@ -74,10 +74,12 @@ In general, it is much more convenient to formally analyze/verify programs with 
 
 Since global variables have their own namespace `self.<variable name>`, we only specify the lexical block-level scoping rules for local variables inside a function declaration.
 
-### Variable declaration and initialization  
+### Variable declaration and initialization
 
-A variable should be declared and initialized only through `<varname>: <type> = <initial_value>`. This enforces programmers to declare the type and initialize the variable. By contrast, current Viper allows `a:num` (which in our opinion should be forbidden) to declare a variable and (implicitly) initialize it to zero and allows `a = 1` if `a` is not declared before (The type of `a` is inferred by the compiler). 
-The only exceptions are function parameters. They do not need to be initialized. 
+A variable can be declared only with a statement of the form `<varname>: <type> = <initial_value>`, which also initializes it.
+Moreover, a variable cannot be read or written unless it has been previously declared.
+This is in sharp contrast with the current Viper compiler, which allows statements like `a:num` without explicit initialization to declare a variable and implicitly initialize it to zero, as well as statements like `a = 1` without explicit declaration of `a` to initialize and implicitly declare `a` as a variable of a type inferred by the compiler.
+Function parameters are special: they are not initialized when declared but when the function is called.
 
 ### Block scope
 
