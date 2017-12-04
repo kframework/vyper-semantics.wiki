@@ -159,28 +159,29 @@ def foo(choice: bool):
     a += 1
 ```
 
-* Shadowing: 
-Block *cannot* be used for variable shadowing because it is error-prone.
-For example, the following program should be rejected because `a` inside the if statement tends to shadow the `a` outside.
-
+* *No shadowing*: Shadowing is notoriously error-prone.
+Following good practices in other languages, we propose that blocks *cannot* be used for variable shadowing.
+For example, the following program should be rejected because `a` inside the if statement shadows the `a` outside.
 ```
 def foo(choice:bool):
     a:num =0
     if (choice):
         a:bool = true
 ```
-Question:
-Should the following program be allowed?
+Shadowing is so evil and correctness is so paramount in Viper, that we encourage the language designers to consider an event stronger discipline than in other languages.  We propose to even disallow programs like the following one:
 ```
 def foo(choice:bool):
     if (choice):
         a:bool = true
     a:num = 0
 ```
-In java, similar program is allowed. But you could not do variable hoisting to lift the declaration to the top of the block.
+In java, similar programs are allowed, because, technically, the second declaration of `a` is totally orthogonal to the former, due to the block scoping of the former.
+But Viper implementations, to save memory, may prefer to do variable hoisting to lift all declarations to the top of the block.
+The program above does not allow hoisting the second declaration of `a`.
+A simple *all declared variables in any block are different* policy will give the language both clarity and performance, at a price for developers that in our view is not too much to pay.
 
 ## Backwards Compatibility
-If a program declares all the variables in the beginning, the behavior of the program should be the same. 
+If each function declares all the variables that it uses at the beginning, then the behavior of the program stays the same after the proposed block-scoping changes.
 
 ## Copyright
 Copyright and related rights waived via [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
