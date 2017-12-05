@@ -2,7 +2,7 @@
 
     VIP: <to be assigned>
     Title: Implement lexical block-level scoping in Viper
-    Author: @yzhang90 @daejunpark
+    Author: @yzhang90 @daejunpark @pdaian @grosu
     Type: Standard Track
     Status: Draft
     Created: 2017-12-1
