@@ -52,7 +52,7 @@ The control-flow statements are simply translated to those of LLL.
 #### LLL to EVM translation
 
 The LLL to EVM translation is rather straightforward.
-An LLL expression with an EVM opcode is translated to a sequence of EVM opcodes that amounts to evaluating the arguments and pushing the results into the stack in the reverse order followed by the EVM opcode.
+An LLL expression with an EVM opcode is translated to a sequence of EVM opcodes that amounts to evaluating the arguments and pushing the results into the stack in the reverse order, followed by the EVM opcode.
 A control-flow operator such as `if` and `repeat` is translated in the usual way using the jump opcodes.
 
 
@@ -64,36 +64,36 @@ This helps to better understand and reason about the language semantics, making 
 Also, this separation of concerns assists formal reasoning.
 Ideally, one should verify the high-level logic of a Viper program at a high level of abstraction, and then prove that the original Viper program simulates the translated EVM code, i.e., the EVM code does not admit exceptional behaviors (including EVM-specific low-level exceptions) until they are defined in the Viper program.
 
-For example, an internal call (i.e., an intra-contract call) propagates the occurrence of exception all the way up to the root caller.
+For example, an internal call (i.e., an intra-contract call) currently propagates the occurrence of a call failure all the way up to the root caller.
 This design seems to be due to quick prototyping for the compiler to EVM.
-However, we think that the language should provide a way of properly catching exceptions, and leave the logic of exception handling to the programmer.
+However, we think that the language should provide a way of properly catching call failures, and leave the logic of exception handling to the programmer.
 
 Another example is the address space of maps.
 A map of Viper is a total function whose domain is the entire address space of the local memory, which may lead to conflict with other maps.
 Currently, Viper simply relies on a hashing scheme to avoid the conflict, hoping that the hash collision will not happen, but in theory, the collision may happen and the conflict can occur.
-Despite the fact that the probability of the hash collision is very low and the blockchain will not work without the underlying probabilistic guarantee, we do believe that a high-level language semantics should not depend on that, but rather admit a purely logical map semantics and let its compiler properly implement it, e.g., by having an extra protection layer for detecting and resolving the hash collision.
+Despite the fact that the probability of the hash collision is [very low](https://crypto.stackexchange.com/questions/12089/what-is-the-chance-of-a-collision-when-using-sha-3/29731) and the blockchain will not work without the underlying probabilistic guarantee, we do believe that a high-level language semantics should not depend on that, but rather admit a purely logical map semantics and let the compiler properly implement it, e.g., by having an extra protection layer for detecting and resolving the hash collision.
 
 
 ## Discovering Bugs in the Viper Compiler
 
 While formalizing the language semantics, we found several bugs in the production Viper compiler, including a critical security vulnerability for smart contracts.
-Those bugs (listed below) were reported, confirmed, and fixed.
+Those bugs (listed below) were reported, confirmed, and fixed.  Such bugfinding is a normal consequence of the formalization and independent review of any language, and the majority of bugs were likely not security critical (apart from perhaps simplifying some antipatterns and allowing for [easier intentionally malicious disguised code](http://u.solidity.cc/)).
 
 We omit details of the security critical bug mentioned above; at the time of writing, the Viper team is still working on resolving the issue, which has the potential to cause major loss of deployed funds on a wide variety of contracts.
 We plan to release information on the bug found after a suitable patch has been applied to the Viper compiler.
 
 [One example bug](https://github.com/ethereum/viper/issues/469) was found in typecasting, where the compiler failed to introduce a runtime check.
-For example, `as_num256` is a typecast to `num256`, a 256-bits unsigned integer, and is not supposed to allow negative input since it will be coerced to a quite different positive number.
+For example, `as_num256` is a typecast to `num256`, a 256-bits unsigned integer, and is not supposed to allow negative input since it will be coerced to a likely unexpected positive number.
 The compiler statically rejects invalid casts when they are detected at compile time, but failed to add the run-time check when they are not.
 For example, `as_num256(-1)` is statically rejected, but `as_num256(x - y)` was compiled to `x - y` even if `x < y`.
 
 [Another example bug](https://github.com/ethereum/viper/issues/448) was found in compiling the hash expression, `sha3(e)`.
-For example, `sha3(0)` is supposed to be translated into EVM code, `PUSH1, 0, PUSH1, 192, MSTORE, PUSH1, 32, PUSH1, 192, SHA3`, which means that the code first stores the value to be hashed, '0', in the local memory at the pre-designated location (here 192), and then computes SHA3 hash of the memory range (with starting location 192 and width 32, i.e., `MEM[192..223]`).
-But the actually generated code was: `PUSH1, 0, PUSH1, 192, MSTORE, PUSH1, 192, PUSH1, 32, SHA3` (i.e., `PUSH1 192` and `PUSH1 32` were flipped), which means that it computes SHA3 hash of the wrong memory range (with starting location 32 and width 192, i.e., `MEM[32..223]`).
-This seemingly obvious bug had not been found as the following reason. Fortunately (or unfortunately) the unintended memory range `MEM[32...191]` that is prepended to the value to be hashed (i.e., `MEM[192...223]`) is fixed over all Viper programs.
-Indeed, they are pre-occupied to store five values of size limits used to clamp values: `ADDRSIZE`, `MAXNUM`, `MINNUM`, `MAXDECIMAL`, `MINDECIMAL`.
+For example, `sha3(0)` should be translated into the EVM code `PUSH1, 0, PUSH1, 192, MSTORE, PUSH1, 32, PUSH1, 192, SHA3`.  The code first stores the value to be hashed, '0', in the local memory at the pre-designated location (here 192), and then computes SHA3 hash of the memory range (with starting location 192 and width 32, i.e., `MEM[192..223]`).
+But, the Viper compiler generated the output `PUSH1, 0, PUSH1, 192, MSTORE, PUSH1, 192, PUSH1, 32, SHA3` (i.e., `PUSH1 192` and `PUSH1 32` were flipped).  This code computes the SHA3 hash of the wrong memory range (with starting location 32 and width 192, i.e., `MEM[32..223]`).
+Fortunately (or unfortunately) the unintended memory range `MEM[32...191]` that is prepended to the value to be hashed (i.e., `MEM[192...223]`) is fixed over all Viper programs.
+These memory locations are pre-populated with five constant values of size limits used to clamp values: `ADDRSIZE`, `MAXNUM`, `MINNUM`, `MAXDECIMAL`, `MINDECIMAL`.  A logical compiler optimization which only stores the values required in the program being compiled would have the potential to introduce unexpected, difficult to test for and detect behavior, and could pose a serious security risk.
 
-#### List of Bugs Found
+In the process of our formalization, the following bugs were reported to the Viper team (non exhaustive):
 
  * https://github.com/ethereum/viper/issues/410
  * https://github.com/ethereum/viper/issues/411
