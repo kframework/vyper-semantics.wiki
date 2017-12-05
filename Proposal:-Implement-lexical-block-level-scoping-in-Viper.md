@@ -33,7 +33,7 @@ def foo():
         pass
     i += 1
 ```
-What's more, an annotated assignment `a:num`, which normally also initializes `a` to `0`, is only executed once in the loop and thud `b` equals `10` in the end:
+What's more, an annotated assignment `a:num`, which normally also initializes `a` to `0`, is only executed once in the loop and thus `b` equals `10` in the end:
 ```
 def foo():
     for i in range(10):
