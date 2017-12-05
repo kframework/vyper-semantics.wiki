@@ -68,11 +68,6 @@ For example, an internal call (i.e., an intra-contract call) currently propagate
 This design seems to be due to quick prototyping for the compiler to EVM.
 However, we think that the language should provide a way of properly catching call failures, and leave the logic of exception handling to the programmer.
 
-Another example is the address space of maps.
-A map of Viper is a total function whose domain is the entire address space of the local memory, which may lead to conflict with other maps.
-Currently, Viper simply relies on a hashing scheme to avoid the conflict, hoping that the hash collision will not happen, but in theory, the collision may happen and the conflict can occur.
-Despite the fact that the probability of the hash collision is [very low](https://crypto.stackexchange.com/questions/12089/what-is-the-chance-of-a-collision-when-using-sha-3/29731) and the blockchain will not work without the underlying probabilistic guarantee, we do believe that a high-level language semantics should not depend on that, but rather admit a purely logical map semantics and let the compiler properly implement it, e.g., by having an extra protection layer for detecting and resolving the hash collision.
-
 
 ## Discovering Bugs in the Viper Compiler
 
