@@ -150,7 +150,7 @@ def foo(choice: bool):
 ```
 `a` is 11 if `choice` is true.
 
-However, the following program is not allowed because `a` is declared in the `if` block and it is not visible to the outer-block.
+However, the following program is not allowed because `a` is declared in the `if` block and invisible to the outer-block:
 
 ```
 def foo(choice: bool):
