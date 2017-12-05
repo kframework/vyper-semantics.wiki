@@ -5,31 +5,31 @@ This is a stepping stone to the goal of "developing a formally verified compiler
 
 ## Viper Language
 
-Viper is a new experimental language for smart contracts running on EVM.
+Viper is a new experimental language for smart contracts running on [EVM](http://yellowpaper.io/).
 It is designed with the goal of being a simpler and more secure alternative to [Solidity](https://github.com/ethereum/solidity).
-The design goal emphasizes security over efficiency, constant-bounded time function execution, and simplicity.
+The design goals emphasize security over efficiency, constant-bounded time function execution, and simplicity.
 
 Viper is a "semi object-oriented" language: a class represents a contract's blueprint, and the class's fields represent the contract's data and functionality.
 An object represents a unique contract class instance on the blockchain.
-However, it does not support explicit inheritance.
+However, Viper does not support explicit inheritance, expressing the opinion that smart contracts should be self contained and reasoned about as a unit.
 
 Viper claims to be strongly and statically typed, with support for type inference.
 Types consist of primitive types (`num` of 128-bit signed integers, `num256` of 256-bit unsigned integers, `decimal` with 128-bit integer and 10-bit fractional numbers, `bool`, `address` with a size of 20 bytes, and `bytes` of byte-arrays), and compound types (fixed-size arrays, structs, and maps with primitive typed keys).
-Unlike EVM, an arithmetic overflow throws an exception.
+Unlike EVM, an arithmetic overflow triggers a dynamic guard, throwing an exception.
 
 A local variable has the function scope (i.e., no variable hiding in local blocks) but no declaration is needed, a decision that complicates code readability.
-It does not allow recursive functions nor unbounded-loops, but only bounded-loops.
+It does not allow recursive functions nor unbounded loops, but allows bounded loops.
 The language syntax is influenced by that of Python.
 
 ## Viper Semantics Specification
 
 Specifying Viper is challenging due to its experimental status.
-Viper does not have an official specification document.
+Viper does not have an official full specification document, either English-language or formal.
 It derives its specification mainly from its compiler to EVM, which is usually in flux.
 Therefore, we took a snapshot ([a886850c1d](https://github.com/ethereum/viper/tree/a886850c1dbdeb3d63639b0dc5b970bd578b0523)) of the latest version of the compiler at the time of writing, and inferred the semantics via reverse-engineering the implementation and communicating with the language designers.
 
 Using [KEVM](https://github.com/kframework/evm-semantics), we were able to capture the Viper language semantics by formalizing the compiler translation from Viper to EVM.
-This "semantics by translation" approach helps to emphasize the essence of Viper semantics by factoring it out from EVM semantics.
+This "semantics by translation" approach helps emphasize the core Viper semantics without re-defining EVM-specific constructs.
 
 Our formalization of the translation from Viper to EVM mirrors the two-stage approach of the Viper's own compiler, with the first stage translating Viper to LLL and the second translating LLL to EVM.
 
@@ -40,13 +40,14 @@ Only a fragment of LLL is used for the intermediate representation of Viper.
 #### Viper to LLL translation
 
 The Viper to LLL translation mainly consists of:
-lowering function calls using the ABI encoding;
-encoding logical data structures such as structs into byte-array representation (with 32-byte alignment);
-allocating memory and storage for local and state variables, resp.;
-inlining builtin-functions;
-type checking;
-and inserting runtime checks for arithmetic overflow.
-The control-flow statements are simply translated to that of LLL.
+* lowering function calls using the ABI encoding
+* encoding logical data structures such as structs into byte-array representation (with 32-byte alignment)
+* allocating memory and storage for local and state variables, respectively
+* inlining builtin-functions
+* type checking
+* inserting runtime checks for arithmetic overflow.
+
+The control-flow statements are simply translated to those of LLL.
 
 #### LLL to EVM translation
 
