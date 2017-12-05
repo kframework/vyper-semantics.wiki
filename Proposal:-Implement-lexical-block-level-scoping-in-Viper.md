@@ -9,13 +9,13 @@
 
 
 ## Simple Summary
-Viper should correctly implement the block-level scoping semantics in order to avoid misleading and error-prone code.
+Viper should correctly implement block-level scoping semantics while fully disallowing shadowing to avoid misleading and error-prone code.
 
 ## Abstract
-The semantics of variable scoping is very important for a programming language because the scoping determines how a (variable) name binds to the actual object. The current Viper compiler mixes different scoping approaches and makes it very hard to reason about programs. We propose to uniformly use lexical block-level scoping in Viper.
+The semantics of variable scoping is very important for a programming language because the scoping determines how a (variable) name binds to the actual object. The current Viper compiler mixes different scoping approaches and makes it very hard to reason about programs. We propose uniform use of lexical block-level scoping.
 
 ## Motivation
-The principles behind Viper are security, simplicity and audibility.  However, the current scoping in Viper is not clear and sometimes makes the code misleading and error-prone.
+The principles behind Viper are security, simplicity and auditability.  However, the current scoping in Viper is not clear and can make the code misleading and error-prone.
 
 In Viper, a local variable is accessible throughout the whole function after it is declared.
 For example, in the following program, `b` is equal to `1` if `choice` is `true` and `0` otherwise. Even though `a` is declared and assigned inside `if`, it is still accessible after the `if` statement finishes:
@@ -78,7 +78,7 @@ Since global variables have their own namespace `self.<variable name>`, we only 
 
 A variable can be declared only with a statement of the form `<varname>: <type> = <initial_value>`, which also initializes it.
 Moreover, a variable cannot be read or written unless it has been previously declared.
-This is in sharp contrast with the current Viper compiler, which allows statements like `a:num` without explicit initialization to declare a variable and implicitly initialize it to zero, as well as statements like `a = 1` without explicit declaration of `a` to initialize and implicitly declare `a` as a variable of a type inferred by the compiler.
+This is in sharp contrast with the current Viper compiler, which allows statements like `a:num` without explicit initialization to declare a variable and implicitly initialize it to zero, as well as statements like `a = 1` without explicit declaration of `a` to initialize, implicitly declaring `a` as a variable of a type inferred by the compiler.
 Function parameters are special: they are not initialized when declared but when the function is called.
 
 ### Block scope
@@ -178,10 +178,11 @@ def foo(choice:bool):
 In java, similar programs are allowed, because, technically, the second declaration of `a` is totally orthogonal to the former, due to the block scoping of the former.
 But Viper implementations, to save memory, may prefer to do variable hoisting to lift all declarations to the top of the block.
 The program above does not allow hoisting the second declaration of `a`.
-A simple *all declared variables in any block are different* policy will give the language both clarity and performance, at a price for developers that in our view is not too much to pay.
+A simple *all declared variables in any block are different* policy will give the language both clarity and performance, at a price for developers that in our view is not much to pay.  This change will also ease reasoning while auditing programs, reducing confusion between identically named variables in different scopes.
 
 ## Backwards Compatibility
-If each function declares all the variables that it uses at the beginning, then the behavior of the program stays the same after the proposed block-scoping changes.
+
+This change is backward compatible with some Viper programs.  This includes all programs that, for instance, declare variables at the beginning of their functions, or do not use blocks (or declarations in blocks) in their functions.  Some Viper programs will need to be minorly modified for compatibility with these new rules.
 
 ## Copyright
 Copyright and related rights waived via [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
