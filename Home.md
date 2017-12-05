@@ -26,7 +26,7 @@ The language syntax is influenced by that of Python.
 Specifying Viper is challenging due to its experimental status.
 Viper does not have an official full specification document, either English-language or formal.
 It derives its specification mainly from its compiler to EVM, which is usually in flux.
-Therefore, we took a snapshot ([a886850c1d](https://github.com/ethereum/viper/tree/a886850c1dbdeb3d63639b0dc5b970bd578b0523)) of the latest version of the compiler at the time of writing, and inferred the semantics via reverse-engineering the implementation and communicating with the language designers.
+Therefore, we took a snapshot ([8c6000b](https://github.com/ethereum/viper/tree/8c6000b16e11127462506fd0ac632ce535491bec)) of the latest version of the compiler at the time of writing, and inferred the semantics via reverse-engineering the implementation and communicating with the language designers.
 
 Using [KEVM](https://github.com/kframework/evm-semantics), we were able to capture the Viper language semantics by formalizing the compiler translation from Viper to EVM.
 This "semantics by translation" approach helps emphasize the core Viper semantics without re-defining EVM-specific constructs.
