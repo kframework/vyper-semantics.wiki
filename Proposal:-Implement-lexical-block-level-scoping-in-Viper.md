@@ -161,7 +161,7 @@ def foo(choice: bool):
 
 * *No shadowing*: Shadowing is notoriously error-prone.
 Following good practices in other languages, we propose that blocks *cannot* be used for variable shadowing.
-For example, the following program should be rejected because `a` inside the if statement shadows the `a` outside.
+For example, the following program should be rejected because the `a` inside the if statement shadows the `a` outside.
 ```
 def foo(choice:bool):
     a:num =0
