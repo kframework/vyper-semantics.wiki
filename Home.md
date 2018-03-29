@@ -105,3 +105,9 @@ In the process of our formalization, the following bugs were reported to the Vip
  * https://github.com/ethereum/viper/issues/515
  * https://github.com/ethereum/viper/issues/516
  * https://github.com/ethereum/viper/issues/519
+
+* https://github.com/ethereum/vyper/issues/731
+* https://github.com/ethereum/vyper/issues/730
+* https://github.com/ethereum/vyper/issues/727
+* https://github.com/ethereum/vyper/issues/703
+* https://github.com/ethereum/vyper/issues/701
