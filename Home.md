@@ -111,3 +111,4 @@ In the process of our formalization, the following bugs were reported to the Vip
 * https://github.com/ethereum/vyper/issues/727
 * https://github.com/ethereum/vyper/issues/703
 * https://github.com/ethereum/vyper/issues/701
+* https://github.com/ethereum/vyper/issues/739
