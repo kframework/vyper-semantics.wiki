@@ -1,6 +1,14 @@
 Here we briefly enumerate the features of Vyper language. All of them are fully supported by K Vyper semantics. The semantics is based on the following commit of Vyper compiler: https://github.com/ethereum/vyper/commit/9fb7281cddfdea9174008860edbeedb062c53aa0
 
+For more information please look at the Vyper documentation (currently work in progress):
+ 
+https://github.com/ethereum/vyper
 
+https://github.com/ethereum/vyper/blob/master/docs/types.rst
+
+https://github.com/ethereum/vyper/blob/master/docs/built-in-functions.rst
+
+# Enumeration of Vyper features
 
 Contract members:
 * functions
