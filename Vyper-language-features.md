@@ -1,4 +1,6 @@
-Here we briefly enumerate the features of Vyper language.
+Here we briefly enumerate the features of Vyper language. All of them are fully supported by K Vyper semantics. The semantics is based on the following commit of Vyper compiler: https://github.com/ethereum/vyper/commit/9fb7281cddfdea9174008860edbeedb062c53aa0
+
+
 
 Contract members:
 * functions
@@ -69,16 +71,36 @@ Functions:
 * `concat`
 * `keccak256`
 * `method_id`
-* ``
-* ``
-* ``
-* ``
-* ``
-* ``
-* ``
-* ``
-* ``
-* ``
-* ``
-* ``
-* ``
+* `ecrecover`
+* `ecadd`
+* `ecmul`
+* `extract32`
+* `as_wei_value`
+* `raw_call`
+* `create_with_code_of`
+* `RLPlist`
+* `blockhash`
+* `bitwise_and`
+* `bitwise_or`
+* `bitwise_xor`
+* `bitwise_not`
+* `uint256_add`
+* `uint256_sub`
+* `uint256_mul`
+* `uint256_div`
+* `uint256_exp`
+* `uint256_mod`
+* `uint256_addmod`
+* `uint256_mulmod`
+* `uint256_gt`
+* `uint256_ge`
+* `uint256_lt`
+* `uint256_le`
+* `shift`
+* `min`
+* `max`
+* `sha3`
+* `raw_log`
+* `RLPList`
+
+
