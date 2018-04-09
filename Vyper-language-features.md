@@ -38,6 +38,47 @@ Statements:
 * external contract calls
 
 Binary operators: `+ - * / % **`
+
 Unary operators: `! -`
+
 Boolean operators: `and or`
+
 Comparison operators: `< <= > >= == != in`
+
+Reserved expressions:
+* `balance`
+* `codesize`
+* `is_contract`
+* `msg.sender`
+* `msg.value`
+* `msg.gas`
+* `block.difficulty`
+* `block.timestamp`
+* `block.coinbase`
+* `block.number`
+* `block.prevhash`
+
+Functions:
+* `floor`
+* `ceil`
+* `decimal`
+* `as_unitless_number`
+* `convert`
+* `slice`
+* `len`
+* `concat`
+* `keccak256`
+* `method_id`
+* ``
+* ``
+* ``
+* ``
+* ``
+* ``
+* ``
+* ``
+* ``
+* ``
+* ``
+* ``
+* ``
