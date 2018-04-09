@@ -36,7 +36,7 @@ Statements:
 * augmented assignment: `a += e`
 * if
 * for in range: `for i in in range(rounds)` or `for i in in range(start, end)`
-* for in list: `for elem in [1, 2, 3]'
+* for in list: `for elem in [1, 2, 3]`
 * `break`
 * `continue`
 * `return`
